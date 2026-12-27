@@ -2,11 +2,13 @@
 
 ![The Retro Desk Display on a desk, showing the time and the weather](docs/img/1-hero.jpg)
 
+<sub>The pictures are renderings, made from the same files that you print.</sub>
+
 <!-- PHOTO: put a real photo of the finished device here, for example:
 ![The finished device](docs/img/0-photo.jpg)
 -->
 
-**A little e-paper display for your desk. Clock, weather, and messages from your own network. Print it, solder eight wires, flash it in the browser.**
+**A little e-paper display for your desk. Clock, weather, and messages from your own network. Print it, solder one pin header and eight wires, flash it in the browser.**
 
 Printing takes about 7 hours, so let it run while you do something else. After that, plan one evening.
 
