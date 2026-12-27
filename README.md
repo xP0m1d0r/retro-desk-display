@@ -34,6 +34,8 @@ The case is printed and built, and everything fits. The firmware is new: it pass
 | 1 | USB-C cable that carries data, and any 5 V USB power supply | many cables can only charge |
 | | Filament: 88 g white PETG, 13 g black PETG, 80 g light brown matte PLA | plus three drops of glue |
 
+Tools: 3D printer, soldering iron with a tip for heat-set inserts, flush cutters, wire stripper, 2 mm hex key, multimeter, and a computer with Chrome, Edge or Opera.
+
 Search terms and details are in the build guide.
 
 ![All printed parts](docs/img/6-parts.jpg)
@@ -57,7 +59,7 @@ These files are in the folder too, but they are not part of this build:
 
 1. **Print.** Open [`retro-desk-display-heat-insert.3mf`](hardware/3mf/retro-desk-display-heat-insert.3mf) in Bambu Studio and print the three plates. Another printer? Take the [STL files](hardware/stl). There are [STEP files](hardware/step) too.
 2. **Solder.** Pin header on the display, eight wires on the ESP32 board. See [Wiring](#wiring).
-3. **Flash.** **[Flash it in your browser](https://YOURNAME.github.io/retro-desk-display/docs/flash/)** with Chrome, Edge or Opera. Plug in the board, click the button. Do this before you close the case.
+3. **Flash.** **[Flash it in your browser](https://xP0m1d0r.github.io/retro-desk-display/docs/flash/)** with Chrome, Edge or Opera. Plug in the board, click the button. Do this before you close the case.
 4. **Assemble.** Eight steps, 13 screws, all in the [build guide](docs/retro-desk-display-build-guide.pdf). The small clip that holds the ESP32 board is not print-tested yet.
 5. **Set up.** The display shows its own WiFi name and a password. Join it with your phone, open `http://192.168.4.1`, pick your WiFi. From then on the settings live at `http://retro-display.local`.
 
@@ -201,17 +203,17 @@ None of this exists yet. Pick one:
 | Still blank | Look for the V2 label on the back of the display. This firmware does not drive the older panel. |
 | “BUSY timeout” in the settings | Check the plugs first, then the purple wire. |
 | Picture is upside down | The flex cable of the display belongs at the top of the hood. |
-| No port when flashing | Hold BOOT, plug in the cable, let go. Or try another cable. |
+| No port when flashing | Hold BOOT (on the ESP32 board, inside the case), plug in the cable, let go. Or try another cable. |
 | It does not join your WiFi | Only 2.4 GHz works. Check the password. |
 | `retro-display.local` does not open | Use the IP address. The display shows it for 30 seconds after a start. |
-| Everything is messed up | Hold BOOT for 10 seconds while it runs. That erases all settings. |
+| Everything is messed up | Hold BOOT (inside the case) for 10 seconds while it runs. That erases all settings. |
 
 More in the [build guide](docs/retro-desk-display-build-guide.pdf) and in [AI.md](AI.md#11-when-it-does-not-work).
 
 ## License
 
-- **Firmware and tools:** [GPL-3.0](LICENSE)
-- **Case, build guide and pictures:** [CC BY-NC-SA 4.0](LICENSE-HARDWARE). Print it, change it, share it, give credit. Do not sell it.
+- **Firmware, tools and everything not listed below:** [GPL-3.0](LICENSE), © 2026 xP0m1d0r
+- **Case, build guide and pictures:** [CC BY-NC-SA 4.0](LICENSE-HARDWARE). Print it, change it, share it. Do not sell it. Credit: “Retro Desk Display by xP0m1d0r” with a link to this page.
 - **Weather data:** [Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), rounded for the display. The free service is for **non-commercial use only**.
 - Libraries and fonts: [THIRD_PARTY.md](THIRD_PARTY.md)
 

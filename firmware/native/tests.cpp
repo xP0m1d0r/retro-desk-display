@@ -153,7 +153,7 @@ void testClock() {
     CHECK(same(out, "January 14, 2027"));
 }
 
-// Reads "zone utc" lines and prints the local time. tools/check_zones.py compares it with Python.
+// Reads "zone utc" lines and prints the local time. tools/run_tests.py compares it with Python.
 int printZones() {
     std::string name;
     int64_t utc;

@@ -15,7 +15,7 @@ The case, the guide and the pictures have their own license, see `LICENSE-HARDWA
 | [Arduino core for the ESP32](https://github.com/espressif/arduino-esp32) | 2.0.17 | LGPL-2.1 | base system |
 | [ESP-IDF](https://github.com/espressif/esp-idf), part of the Arduino core | 4.4.7 | Apache-2.0. Its WiFi libraries come from Espressif as binaries without source code. | base system |
 
-The full license texts are in the folders of the libraries. PlatformIO puts them into `firmware/.pio/libdeps/`.
+The full license texts are in the folder [`licenses/`](licenses). GxEPD2 uses the same GPL-3.0 text as this project, see [`LICENSE`](LICENSE).
 
 ## Fonts
 

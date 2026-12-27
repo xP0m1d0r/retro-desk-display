@@ -56,7 +56,7 @@ Status:       precaution
 Looks like:   GxEPD2_420 has the simpler name and is also for a 4.2 inch panel
 What happens: no picture, and a BUSY timeout at every command
 Why:          there are two panels that look almost the same. V1 has the controller UC8176, V2 has the SSD1683, and their BUSY signals are opposite. This project uses V2
-Instead:      keep GxEPD2_420_GDEY042T81. Is your panel a V2? Look for the "V2" sticker on the back of the panel (the glass part, not the green board). "Rev 2.2" is printed on the board and says nothing about the panel
+Instead:      keep GxEPD2_420_GDEY042T81. Is your panel a V2? Look for the "V2" sticker on the back of the panel (the glass part, not the circuit board). "Rev 2.2" is printed on the board and says nothing about the panel
 Code:         firmware/src/display/epd.cpp
 Status:       seen on real hardware (the V2 panel works with this class), the V1 part is from the data sheets
 
@@ -564,7 +564,8 @@ Example: "Countdown". It needs three places, then it shows up in the simulator a
    `{"countdown", "Countdown", countdownHasContent, drawCountdown, false},`
 
 Then look at it: `python3 tools/sim.py draw countdown out.png`. The tests draw every screen in the list with nasty values
-and check that it keeps the border and the WiFi corner free. The name of a screen is stored in the settings, so do not
+and check that it keeps the border and the WiFi corner free. They do not notice text that was cut with "...", so look at
+pictures with your longest words. For a picture in `docs/img/`, add the screen to `PICTURES` in `tools/sim.py`. The name of a screen is stored in the settings, so do not
 change it later. On a device that already has settings, the new screen is off until you switch it on in the browser.
 
 If the screen has its own data, add that data to the test `testScreens` in `firmware/native/tests.cpp`, with the longest
@@ -582,7 +583,10 @@ Example: a text called `motto`.
 5. `firmware/native/tests.cpp`, in `testSettings`: one good and at least one bad value.
 
 Screens read it as `d.settings.motto`. Saving, loading and the "Save changes" button work without more code. For a date,
-use text like `2027-12-24`, check it with `sscanf` and `clock_time::daysFromDate`, and refuse days that do not exist.
+use text like `2027-12-24` and refuse days that do not exist: `sscanf` and `clock_time::daysFromDate` alone accept 30 February.
+
+The rules also run on the stored settings at every start. One value that fails sends **all** settings back to the defaults,
+the WiFi included. So a rule must never depend on today's date ("not in the past") and must not get stricter later.
 
 ### A new API without a key
 
@@ -594,12 +598,14 @@ use text like `2027-12-24`, check it with `sscanf` and `clock_time::daysFromDate
    value: is it there, is it a number, is it in a sensible range? `accept` returns false for anything strange.
 5. `sources/sources.cpp`: add a line. Raise `SOURCE_COUNT` in `sources/source.h`.
 6. Save a real answer in `tools/testdata/` and test the parser like `testWeather` does. Add the API to
-   `tools/check_apis.sh`.
-7. For pictures, let `firmware/native/sim.cpp` fill the new values from the JSON it gets.
-8. Name the source on the settings page and in `THIRD_PARTY.md`, if its license wants that.
+   `tools/check_apis.sh`, with a line for its certificate if the host is new.
+7. For pictures, let `firmware/native/sim.cpp` fill the new values from the JSON it gets, and pass them in `tools/sim.py`.
+8. Name the source on the settings page and in `THIRD_PARTY.md`, if its license wants that. Update what the README and
+   the settings page say about data that goes online.
 
 The settings page only shows the result of the weather request. To see yours, add a field to `Diagnostics` in
-`core/state.h`, fill it at the end of `Fetcher::step`, and send it in `getStatus` in `net/web.cpp`.
+`core/state.h`, fill it at the end of `Fetcher::step`, send it in `getStatus` in `net/web.cpp`, and show it in
+`loadStatus()` in `web/index.html`.
 
 Do not open a connection yourself. Pauses, limits, retries and "the settings changed meanwhile" are solved in
 `core/fetcher.cpp`.
@@ -669,9 +675,10 @@ keys as the web API.
 
 After you changed a screen, run `python3 tools/sim.py png`, because a test compares the pictures in `docs/img/` with the code.
 
-**Browser flasher:** `docs/flash/` loads the file from `firmware/dist/`. For GitHub Pages choose "Deploy from a branch" and the
+**Browser flasher:** `docs/flash/` loads the file from `firmware/dist/`. That file does not change by itself: after a code
+change raise `VERSION` in `device_info.h` and run `tools/make_release.py`, otherwise the page still installs the old firmware. For GitHub Pages choose "Deploy from a branch" and the
 folder `/ (root)`, not `/docs`. The page is then at
-`https://YOURNAME.github.io/retro-desk-display/docs/flash/`. Keep the empty file `.nojekyll`, otherwise GitHub tries to process the
+`https://xP0m1d0r.github.io/retro-desk-display/docs/flash/`. Keep the empty file `.nojekyll`, otherwise GitHub tries to process the
 Markdown files and stumbles over the `{{ }}` in the examples.
 
 ## 10. Definition of done

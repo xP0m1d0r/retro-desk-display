@@ -1,8 +1,12 @@
 Retro Desk Display - license for the design files
 
+Copyright (c) 2026 xP0m1d0r
+Credit as: Retro Desk Display by xP0m1d0r,
+https://github.com/xP0m1d0r/retro-desk-display
+
 This license covers everything in hardware/, the build guide (PDF) and the
-images in docs/. The firmware and tools are licensed separately under
-GPL-3.0, see LICENSE.
+images in docs/. Everything else in this repository (firmware, tools, flash
+page and texts) is licensed under GPL-3.0, see LICENSE.
 
 In short: you may print, share and change the design for non-commercial use.
 Give credit, and share your changes under the same license.

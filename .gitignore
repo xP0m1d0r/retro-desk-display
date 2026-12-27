@@ -1,5 +1,4 @@
 .pio/
 .DS_Store
 __pycache__/
-*.sc.bak
 build/
