@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retro Desk Display</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #fff; --subtle: #fafafa; --line: #eaeaea; --edge: #8f8f8f; --text: #0a0a0a; --muted: #6b6b6b;
+  --accent: #0068d6; --danger: #cd2b31; --button: #0a0a0a; --button-text: #fff; color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0a0a0a; --subtle: #111; --line: #1f1f1f; --edge: #707070; --text: #ededed; --muted: #a1a1a1;
+    --accent: #52a8ff; --danger: #ff6166; --button: #ededed; --button-text: #0a0a0a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.45 Inter, system-ui, sans-serif; }
+header, section, footer { max-width: 760px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+header { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+h1 { font-size: 16px; font-weight: 600; margin: 0; }
+h2 { font-size: 13px; font-weight: 600; margin: 0 0 12px; }
+section { display: grid; grid-template-columns: 160px 1fr; gap: 0 24px; }
+.rows { display: grid; gap: 12px; min-width: 0; }
+label.row, .row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+label.check { display: flex; gap: 8px; align-items: center; min-height: 24px; }
+input:not([type=checkbox]), select, textarea { width: 100%; height: 32px; padding: 0 8px; font: inherit; color: inherit;
+  background: var(--bg); border: 1px solid var(--edge); border-radius: 4px; }
+textarea { height: 72px; padding: 8px; resize: vertical; }
+input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+button { height: 32px; padding: 0 12px; font: inherit; font-weight: 500; color: var(--text); background: var(--bg);
+  border: 1px solid var(--edge); border-radius: 4px; cursor: pointer; }
+button.main { background: var(--button); color: var(--button-text); border-color: var(--button); }
+button.danger { color: var(--danger); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hint { color: var(--muted); margin: 0; font-size: 12px; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+ul { list-style: none; margin: 0; padding: 0; }
+ul:empty { display: none; }
+li button { width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+dl { display: grid; grid-template-columns: 140px 1fr; gap: 4px 12px; margin: 0; }
+dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+#bar { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 24px;
+  display: flex; gap: 12px; align-items: center; min-height: 56px; }
+#note.bad { color: var(--danger); }
+[hidden] { display: none !important; }
+@media (max-width: 600px) {
+  section { grid-template-columns: 1fr; }
+  header, section, footer, #bar { padding-left: 16px; padding-right: 16px; }
+  input:not([type=checkbox]), select, textarea, button { height: 40px; font-size: 16px; }
+  textarea { height: 88px; }
+  label.row, .row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Retro Desk Display</h1>
+  <span class="hint" id="summary">Loading ...</span>
+</header>
+
+<main id="main">
+<section id="message-section">
+  <h2>Message</h2>
+  <div class="rows">
+    <textarea id="message" maxlength="200" aria-label="Message" placeholder="Up to 200 characters"></textarea>
+    <div class="buttons">
+      <button class="main" id="send">Show message</button>
+      <button id="clear">Remove</button>
+    </div>
+    <p class="hint">The message is kept until you remove it or the power goes off.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Screens</h2>
+  <div class="rows">
+    <div id="screens"></div>
+    <label class="row">Change after (minutes) <input type="number" id="rotate_minutes" min="1" max="60"></label>
+    <label class="check"><input type="checkbox" id="invert"> White on black</label>
+  </div>
+</section>
+
+<section>
+  <h2>Place and weather</h2>
+  <div class="rows">
+    <div class="row"><span>Place</span> <span id="place">not set</span></div>
+    <div class="buttons">
+      <input id="search" style="flex: 1 1 160px; width: auto" aria-label="Search a place" placeholder="Search a place">
+      <button id="find">Search</button>
+      <button id="forget">Forget place</button>
+    </div>
+    <ul id="places"></ul>
+    <label class="row">Temperature
+      <select id="fahrenheit"><option value="false">°C</option><option value="true">°F</option></select></label>
+    <p class="hint">Your browser searches the place at Open-Meteo. The display asks Open-Meteo for the weather there.
+      Switch the Weather screen off and it never asks.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Clock</h2>
+  <div class="rows">
+    <label class="row">Time zone <select id="time_zone"></select></label>
+    <label class="row">Time
+      <select id="hour24"><option value="true">24 hours</option><option value="false">12 hours, AM and PM</option></select></label>
+    <label class="row">Date <select id="date_format"></select></label>
+    <label class="row">Time server <input id="time_server" class="mono" maxlength="63" autocapitalize="off" spellcheck="false"></label>
+    <p class="hint">Write <span class="mono">router</span> to use your own router as time server.</p>
+  </div>
+</section>
+
+<section id="wifi-section">
+  <h2>WiFi</h2>
+  <div class="rows">
+    <label class="row">Network <input id="wifi_name" list="networks" maxlength="32" autocapitalize="off" spellcheck="false"></label>
+    <datalist id="networks"></datalist>
+    <ul id="network-list"></ul>
+    <label class="row">Password <input id="wifi_password" type="password" maxlength="64" autocomplete="off"></label>
+    <div class="buttons">
+      <button class="main" id="join">Join this WiFi</button>
+      <button id="scan">Search networks</button>
+    </div>
+    <p class="hint">Only 2.4 GHz networks work. The saved password is never shown again.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Protect this page</h2>
+  <div class="rows">
+    <label class="row">New password <input id="web_password" type="password" maxlength="64" autocomplete="new-password"></label>
+    <div class="buttons">
+      <button id="set-password">Set password</button>
+      <button id="remove-password">Remove password</button>
+    </div>
+    <p class="hint"><span id="password-state"></span> The password also protects the message API. This page has no
+      encryption, so use a password that you use nowhere else.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Device</h2>
+  <div class="rows">
+    <dl id="status"></dl>
+    <div class="buttons">
+      <button id="restart">Restart</button>
+      <button id="reset" class="danger">Factory reset</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="hint">
+  Weather data by <a href="https://open-meteo.com/" rel="noreferrer">Open-Meteo.com</a>
+  (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer">CC BY 4.0</a>), rounded for the display.
+  The free service is for non-commercial use only.
+</footer>
+
+<div id="bar">
+  <button class="main" id="save" disabled>Save changes</button>
+  <span id="note" role="status"></span>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let saved = {};      // settings as the device has them
+let place = null;    // chosen but not saved yet
+
+// Everything from outside goes into the page as text, never as HTML.
+function add(parent, tag, text, more) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  Object.assign(node, more);
+  parent.append(node);
+  return node;
+}
+
+function note(text, bad) {
+  $("note").textContent = text;
+  $("note").className = bad ? "bad" : "";
+}
+
+async function api(path, data) {
+  const options = data === undefined ? {} : {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)};
+  const response = await fetch("/api/" + path, options);
+  const answer = await response.json();
+  if (!response.ok) throw new Error(answer.error);
+  return answer;
+}
+
+// Runs an action with its button switched off, and shows what went wrong.
+function onClick(id, action) {
+  $(id).addEventListener("click", async () => {
+    $(id).disabled = true;
+    try { await action(); } catch (error) { note(error.message, true); }
+    $(id).disabled = false;
+    checkChanges();
+  });
+}
+
+function form() {
+  const values = {
+    screens: [...document.querySelectorAll("#screens input:checked")].map(box => box.value),
+    rotate_minutes: Number($("rotate_minutes").value),
+    invert: $("invert").checked,
+    fahrenheit: $("fahrenheit").value === "true",
+    hour24: $("hour24").value === "true",
+    date_format: Number($("date_format").value),
+    time_zone: $("time_zone").value,
+    time_server: $("time_server").value.trim(),
+  };
+  return Object.assign(values, place);
+}
+
+function changes() {
+  return Object.fromEntries(Object.entries(form()).filter(([key, value]) =>
+    JSON.stringify(value) !== JSON.stringify(saved[key])));
+}
+
+function checkChanges() { $("save").disabled = Object.keys(changes()).length === 0; }
+
+function showPlace() {
+  const p = place || saved;
+  $("place").textContent = p.latitude === null ? "not set" :
+    `${p.place_name} (${p.latitude.toFixed(2)}, ${p.longitude.toFixed(2)})`;
+}
+
+function showSettings() {
+  $("screens").replaceChildren();
+  for (const screen of saved.available_screens) {
+    const label = add($("screens"), "label", "", {className: "check"});
+    add(label, "input", "", {type: "checkbox", value: screen.id, checked: saved.screens.includes(screen.id)});
+    label.append(" " + screen.title);
+  }
+  $("date_format").replaceChildren();
+  saved.date_formats.forEach((example, i) => add($("date_format"), "option", example, {value: i}));
+  for (const key of ["rotate_minutes", "date_format", "time_zone", "time_server", "wifi_name"]) $(key).value = saved[key];
+  for (const key of ["fahrenheit", "hour24"]) $(key).value = String(saved[key]);
+  $("invert").checked = saved.invert;
+  $("password-state").textContent = saved.web_password_set ? "A password is set." : "No password is set.";
+  $("remove-password").disabled = !saved.web_password_set;
+  place = null;
+  showPlace();
+  checkChanges();
+}
+
+async function loadSettings() {
+  saved = await api("settings");
+  showSettings();
+}
+
+async function save(data, text) {
+  await api("settings", data);
+  await loadSettings();
+  note(text);
+}
+
+async function loadStatus() {
+  const s = await api("status");
+  const hours = Math.floor(s.uptime_seconds / 3600), minutes = Math.floor(s.uptime_seconds / 60) % 60;
+  $("summary").textContent = s.safe_mode ? "Safe mode: the screens are off. Press Restart to try again." : `Version ${s.version}`;
+  $("status").replaceChildren();
+  const rows = {
+    "IP address": s.ip || "not connected", "WiFi signal": s.wifi_dbm ? `${s.wifi_dbm} dBm` : "none",
+    "Time": s.time_known ? "set" : "waiting for the time server", "Weather": s.weather, "Display": s.display,
+    "Running for": `${hours} h ${minutes} min`, "Last restart": s.last_restart, "Crashes": s.crashes,
+    "Free memory": `${Math.round(s.free_memory / 1024)} KB, largest block ${Math.round(s.largest_block / 1024)} KB`,
+  };
+  for (const [name, value] of Object.entries(rows)) {
+    add($("status"), "dt", name);
+    add($("status"), "dd", value, {className: "mono"});
+  }
+  return s;
+}
+
+async function loadNetworks() {
+  for (let tries = 0; tries < 12; tries++) {
+    const answer = await api("networks");
+    if (!answer.scanning) {
+      $("networks").replaceChildren();
+      $("network-list").replaceChildren();
+      for (const n of answer.networks) {
+        add($("networks"), "option", "", {value: n.name});
+        const item = add($("network-list"), "li", "");
+        add(item, "button", `${n.name}   ${n.dbm} dBm${n.open ? ", open" : ""}`, {
+          onclick: () => { $("wifi_name").value = n.name; $("wifi_password").focus(); }});
+      }
+      return note(answer.networks.length ? "" : "No networks found.");
+    }
+    note("Searching ...");
+    await new Promise(done => setTimeout(done, 1500));
+  }
+  note("The search took too long. Try again.", true);
+}
+
+onClick("save", () => save(changes(), "Saved."));
+onClick("send", async () => {
+  await api("message", {text: $("message").value});
+  note("The message is on its way to the display.");
+});
+onClick("clear", async () => {
+  await api("message", {text: ""});
+  $("message").value = "";
+  note("Message removed.");
+});
+onClick("find", async () => {
+  const name = $("search").value.trim();
+  if (!name) return;
+  $("places").replaceChildren();
+  let found;
+  try {
+    const answer = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&format=json&name=" +
+      encodeURIComponent(name));
+    found = (await answer.json()).results || [];
+  } catch {
+    throw new Error("The place search needs internet. Join your WiFi first, then come back to this page.");
+  }
+  note(found.length ? "Choose a place from the list." : "Nothing found.");
+  for (const p of found) {
+    const item = add($("places"), "li", "");
+    add(item, "button", [p.name, p.admin1, p.country].filter(Boolean).join(", "), {onclick: () => {
+      let name = p.name;
+      while (new TextEncoder().encode(name).length > 64) name = [...name].slice(0, -1).join("");
+      // Two decimals are about one kilometer. The device does not need to know more.
+      const round = value => Math.round(value * 100) / 100;
+      place = {place_name: name, latitude: round(p.latitude), longitude: round(p.longitude)};
+      if ([...$("time_zone").options].some(o => o.value === p.timezone)) $("time_zone").value = p.timezone;
+      $("places").replaceChildren();
+      showPlace();
+      checkChanges();
+      note("Press Save to use it.");
+    }});
+  }
+});
+onClick("forget", async () => {
+  place = {place_name: "", latitude: null, longitude: null};
+  showPlace();
+});
+onClick("join", async () => {
+  await save({wifi_name: $("wifi_name").value, wifi_password: $("wifi_password").value},
+    "Saved. The display joins the WiFi now and then shows its new address.");
+  $("wifi_password").value = "";
+});
+onClick("scan", async () => {
+  await api("networks", {});
+  await loadNetworks();
+});
+onClick("set-password", async () => {
+  if (!$("web_password").value) throw new Error("Type a password first.");
+  await save({web_password: $("web_password").value}, "Password set. The user name does not matter.");
+  $("web_password").value = "";
+});
+onClick("remove-password", () => save({web_password: ""}, "Password removed."));
+onClick("restart", async () => {
+  await api("restart", {});
+  note("Restarting. Reload this page in half a minute.");
+});
+onClick("reset", async () => {
+  if (!confirm("Erase all settings, including the WiFi password?")) return;
+  await api("factory-reset", {});
+  note("Erasing. The display then shows how to set it up again.");
+});
+$("search").addEventListener("keydown", event => { if (event.key === "Enter") $("find").click(); });
+$("main").addEventListener("input", checkChanges);
+
+(async () => {
+  try {
+    for (const zone of await api("timezones")) add($("time_zone"), "option", zone, {value: zone});
+    await loadSettings();
+    $("message").value = (await api("message")).text;
+    const status = await loadStatus();
+    if (!saved.wifi_name) {
+      // First setup: WiFi comes first, and the time zone of this phone is a good guess.
+      $("main").prepend($("wifi-section"));
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if ([...$("time_zone").options].some(o => o.value === zone)) await save({time_zone: zone}, "");
+    }
+    if (status.setup_open) await loadNetworks();
+    setInterval(() => loadStatus().catch(() => { $("summary").textContent = "The display does not answer."; }), 15000);
+  } catch (error) { note(error.message, true); }
+})();
+</script>
+</body>
+</html>

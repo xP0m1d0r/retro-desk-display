@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Display simulator</title>
+<style>
+:root { color-scheme: light; }
+body { margin: 0; font: 13px/1.45 system-ui, sans-serif; color: #0a0a0a; display: grid; grid-template-columns: 848px 1fr; }
+main { padding: 24px; border-right: 1px solid #eaeaea; height: 100vh; box-sizing: border-box; overflow: auto; }
+h1 { font-size: 16px; font-weight: 600; margin: 0 0 12px; }
+img { width: 800px; height: 600px; image-rendering: pixelated; border: 1px solid #d4d4d4; box-sizing: border-box; background: #eee; }
+form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+label { display: grid; gap: 4px; color: #6b6b6b; }
+input, select { height: 32px; padding: 0 8px; font: inherit; border: 1px solid #8f8f8f; border-radius: 4px; background: #fff; box-sizing: border-box; width: 100%; }
+iframe { border: 0; width: 100%; height: 100vh; }
+#error { color: #cd2b31; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Display simulator</h1>
+  <img id="picture" alt="What the display shows">
+  <p id="error" role="alert"></p>
+  <form id="form">
+    <label>Page <select name="page" id="page"></select></label>
+    <label>Time in UTC (empty = clock not set) <input name="time" type="datetime-local" value="2027-01-14T10:09"></label>
+    <label>WiFi <select name="wifi"><option value="4">4 bars</option><option value="1">1 bar</option><option value="">no WiFi</option></select></label>
+    <label>Weather from <select name="live"><option value="0">the values below</option><option value="1">Open-Meteo, live</option></select></label>
+    <label>Temperature in °C <input name="temperature" type="number" value="14" step="0.1"></label>
+    <label>Weather code (WMO) <select name="code">
+      <option value="0">0 clear</option><option value="2" selected>2 partly cloudy</option><option value="3">3 cloudy</option>
+      <option value="45">45 fog</option><option value="51">51 drizzle</option><option value="61">61 rain</option>
+      <option value="73">73 snow</option><option value="95">95 storm</option></select></label>
+    <label>Day or night <select name="day"><option value="1">day</option><option value="0">night</option></select></label>
+    <label>Age of the weather (minutes) <input name="age" type="number" value="0" min="0"></label>
+  </form>
+  <p>Place, time zone, message and all other settings: use the settings page on the right. It is the real one.</p>
+</main>
+<iframe id="device" src="/device" title="Settings page of the device"></iframe>
+<script>
+"use strict";
+const form = document.getElementById("form"), picture = document.getElementById("picture");
+let last = "";
+async function draw() {
+  const response = await fetch("/picture.png?" + new URLSearchParams(new FormData(form)));
+  if (!response.ok) {
+    document.getElementById("error").textContent = (await response.json()).error;
+    return;
+  }
+  document.getElementById("error").textContent = "";
+  const url = URL.createObjectURL(await response.blob());
+  picture.src = url;
+  URL.revokeObjectURL(last);
+  last = url;
+}
+(async () => {
+  const settings = await (await fetch("/api/settings")).json();
+  const pages = [...settings.available_screens.map(s => s.id), "setup", "address", "safe-mode"];
+  for (const page of pages) document.getElementById("page").append(new Option(page, page));
+  form.addEventListener("input", draw);
+  await draw();
+  setInterval(draw, 2000);  // picks up changes from the settings page
+})();
+</script>
+</body>
+</html>

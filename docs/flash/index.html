@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flash the Retro Desk Display</title>
+<!-- The version is pinned on purpose: a new one could change how flashing works. -->
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<style>
+:root { --text: #0a0a0a; --muted: #6b6b6b; --line: #eaeaea; --accent: #0068d6; color-scheme: light; }
+body { margin: 0; color: var(--text); background: #fff; font: 15px/1.5 system-ui, sans-serif; }
+main { max-width: 640px; padding: 32px 24px; }
+h1 { font-size: 24px; font-weight: 600; margin: 0 0 8px; }
+h2 { font-size: 15px; font-weight: 600; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+p { margin: 0 0 12px; }
+ol, ul { margin: 0 0 12px; padding-left: 24px; }
+li { margin-bottom: 4px; }
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+button { height: 40px; padding: 0 16px; font: inherit; font-weight: 500; color: #fff; background: #0a0a0a; border: 0; border-radius: 4px; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Flash the Retro Desk Display</h1>
+  <p>No programming, no installation. Your browser writes the software to the board over USB.</p>
+
+  <h2>1. Connect</h2>
+  <p>Use Chrome, Edge or Opera on a computer. Plug the ESP32-C3-Zero in with a USB-C cable that can carry data.</p>
+
+  <h2>2. Flash</h2>
+  <esp-web-install-button manifest="manifest.json">
+    <button slot="activate">Connect and flash</button>
+    <span slot="unsupported">This browser cannot flash. Please use Chrome, Edge or Opera on a computer.</span>
+    <span slot="not-allowed">Flashing only works when this page is opened with https.</span>
+  </esp-web-install-button>
+  <p class="muted" style="margin-top: 12px">In the list, choose the port with a name like "USB JTAG/serial debug unit". This erases
+    everything on the board, also the settings of an older version.</p>
+
+  <h2>3. Set up</h2>
+  <p>The display shows a WiFi name and a password. Join that WiFi with your phone and open
+    <strong>http://192.168.4.1</strong>.</p>
+
+  <h2>It does not work?</h2>
+  <ul>
+    <li><strong>No port in the list:</strong> hold the BOOT button on the board, plug the cable in, then let go. Or try
+      another cable, many can only charge.</li>
+    <li><strong>The port is busy:</strong> close other programs that use it, for example a serial monitor.</li>
+    <li><strong>Flashing worked, but nothing happens:</strong> unplug the board and plug it in again.</li>
+    <li><strong>The display stays white:</strong> check the plugs first, then the wiring.</li>
+  </ul>
+  <p class="muted">Flashing uses <a href="https://esphome.github.io/esp-web-tools/" rel="noreferrer">ESP Web Tools</a>.</p>
+</main>
+</body>
+</html>
